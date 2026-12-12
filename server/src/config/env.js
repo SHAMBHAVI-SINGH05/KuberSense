@@ -1,4 +1,4 @@
-require('dotenv').config();           // copy server/.env into process.env
+require('dotenv').config({ quiet: true }); // copy server/.env into process.env (quiet: no log line)
 const { z } = require('zod');
 
 // The shape we expect. Values in process.env are always strings,
