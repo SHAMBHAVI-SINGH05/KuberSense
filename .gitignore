@@ -1,0 +1,22 @@
+# Dependencies (re-created by `npm install`; huge, never commit)
+node_modules/
+
+# Secrets – real keys live only in .env; .env.example is committed instead
+.env
+.env.*
+!.env.example
+
+# Build output and test coverage (generated, not source code)
+dist/
+build/
+coverage/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / editor clutter
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
