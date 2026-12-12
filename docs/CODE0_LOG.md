@@ -106,3 +106,39 @@ we worked around it.
 
 ### What I independently verified
 <!-- To be written by me -->
+
+---
+
+## Activity 3 – Rules engine planning and implementation
+
+**Date:** 2026-12-13
+
+**What I asked:**
+Complete the backend with all required features: YAML parsing, the rules engine, scoring,
+cost estimate, scan history API and the AI summary/explanation.
+
+**What Code0 suggested:**
+- Pipeline as one pure function (`scanService.analyzeYaml`): parse → classify kinds → run rules →
+  score → estimate cost → mask secrets. No database or AI inside it, so it is easy to test.
+- The `yaml` package's node tree gives each finding a line number; when a field is missing,
+  the finding points to the nearest parent that exists (where the user would add it).
+- One file per rule. Each rule declares `id`, `category`, `severity`, `appliesTo` (kinds) and a
+  `check()` that returns only what varies; `makeFinding()` builds the full finding shape.
+  `rules/index.js` is the single registry.
+- Severity nuance instead of "everything is a vulnerability": e.g. SEC-001 is Medium when the user
+  is unknown ("may run as root") and High when root is explicit; SEC-005 grades hostPath by path.
+- Scoring: per-severity penalties, a per-rule cap, weighted categories, and a cap on the overall
+  score when a Critical finding exists — all in `config/scoring.js`, documented in the README.
+- Secrets are masked by character position, so formatting and line numbers stay the same.
+- The AI gets only findings plus the one masked resource snippet, must answer in JSON, is validated
+  with zod, is retried once on bad output, and fails with clear 502/503/504 errors.
+
+**What was changed:**
+15 rule files, parser/validation/scan/scoring/cost/AI services, Scan model, scan and AI routes,
+a bad and a good fixture per rule, and unit + API tests. README documents the API and formula.
+
+**Outcome:**
+`npm --prefix server test`: 11 suites, 120/120 tests pass.
+
+### What I independently verified
+<!-- To be written by me -->

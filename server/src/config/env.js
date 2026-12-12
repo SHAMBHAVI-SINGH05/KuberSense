@@ -11,6 +11,10 @@ const envSchema = z.object({
   // Secret used to sign login tokens. Long + random, or tokens could be forged.
   JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
   JWT_EXPIRES_IN: z.string().default('1d'),   // how long a login lasts
+  // AI (optional): without a key the app still scans; AI endpoints answer 503.
+  GROQ_API_KEY: z.string().optional(),
+  GROQ_MODEL: z.string().min(1).default('llama-3.3-70b-versatile'),
+  AI_TIMEOUT_MS: z.coerce.number().int().positive().default(15000),
 });
 
 const result = envSchema.safeParse(process.env);

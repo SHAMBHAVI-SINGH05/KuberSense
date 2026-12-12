@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nonroot
+spec:
+  securityContext:
+    runAsNonRoot: true
+  containers:
+    - name: app
+      image: myorg/app:1.0.0
+    - name: sidecar
+      image: myorg/sidecar:1.0.0
+      securityContext:
+        runAsUser: 10001

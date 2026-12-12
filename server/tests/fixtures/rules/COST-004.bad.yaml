@@ -1,0 +1,17 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fleet
+spec:
+  replicas: 10
+  selector:
+    matchLabels: { app: fleet }
+  template:
+    metadata:
+      labels: { app: fleet }
+    spec:
+      containers:
+        - name: worker
+          image: myorg/worker:1.0.0
+          resources:
+            requests: { cpu: "2", memory: 2Gi }
