@@ -38,3 +38,71 @@ An agreed architecture and build order; work starts at M0 (project setup).
 
 ### What I independently verified
 <!-- To be written by me -->
+
+---
+
+## Activity 2 – Database design (part 1: User model)
+
+**Date:** 2026-12-13
+
+**What I asked:**
+Build authentication (register, login, logout, protected routes) and design the User model.
+
+**What Code0 suggested:**
+- `User` with `name`, `email` (unique index, lowercased, trimmed), `passwordHash` and timestamps.
+- Store only a bcrypt hash. `passwordHash` has `select: false`, so normal queries never load it,
+  and a `toJSON` transform removes it from every API response as a second safety net.
+- Validate input twice: zod at the API edge (422 with per-field messages) and Mongoose at the database.
+- JWT stored in an httpOnly, SameSite=Strict cookie that expires together with the token (1 day).
+- The same "Invalid email or password" message for an unknown email and a wrong password.
+- The Scan model (part 2) comes in M5 and will reference `User` with ownership checks.
+
+**What was changed:**
+`server/src/models/User.js`, auth validators/middleware/controller/routes, `cookie-parser` and
+`express-rate-limit` wired in; client `AuthContext`, `ProtectedRoute`, Login and Register pages.
+
+**Outcome:**
+13/13 server tests pass (`npm --prefix server test`); client builds.
+
+### What I independently verified
+<!-- To be written by me -->
+
+---
+
+## Activity 4 – Debugging a real error: test database would not start
+
+**Date:** 2026-12-13
+
+**What happened:**
+The new auth tests used `mongodb-memory-server` (a throwaway MongoDB started by the tests).
+Every database test failed with:
+`MongooseServerSelectionError: Missing required sub-document 'driver' in the client metadata document`.
+Health and rate-limit tests (no database) still passed.
+
+**How Code0 investigated:**
+- Checked which MongoDB binary was downloaded: **8.3.16** (the library's default, a short-lived
+  "rapid release"), and which driver was installed: **mongodb 7.9.1** (via Mongoose 9).
+- Read the driver's source (`node_modules/mongodb/lib/cmap/handshake/client_metadata.js`):
+  it always sends the `driver` field, which pointed at a server/driver incompatibility rather
+  than our code. The same driver connected fine to Atlas.
+- A web search found no exact match, so the cause remained a hypothesis.
+- Tried pinning MongoDB **8.0.4** (long-term support). Its Windows download is 740 MB and the
+  test hook timed out halfway, leaving a partial file in `D:\mongodb-binaries`.
+
+**My decision:**
+Use a separate database on my Atlas cluster for tests instead of downloading 740 MB.
+
+**What was changed:**
+- `tests/helpers/db.js`: connects to Atlas with a forced database name `kubesense_test_<worker>`,
+  refuses to run unless the name contains `_test_`, empties collections after each test and drops
+  the test database at the end.
+- `tests/setupEnv.js`: reads `.env` into a separate object, so the app code inside tests can never
+  pick up the real database URL. This also fixed a bug in the first version, where
+  `delete process.env.MONGODB_URI` was undone by dotenv reloading `.env`.
+
+**Outcome:**
+13/13 tests pass in about 36 s. The root cause of the 8.3.16 error was **not** confirmed;
+we worked around it.
+
+### What I independently verified
+<!-- To be written by me -->

@@ -8,6 +8,9 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(5000),
   MONGODB_URI: z.string().optional(),   // checked in db.js, so tests can run without a DB
   CLIENT_ORIGIN: z.string().min(1).default('http://localhost:5173'),
+  // Secret used to sign login tokens. Long + random, or tokens could be forged.
+  JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
+  JWT_EXPIRES_IN: z.string().default('1d'),   // how long a login lasts
 });
 
 const result = envSchema.safeParse(process.env);
