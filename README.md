@@ -1,5 +1,7 @@
 # KubeSense
 
+[![CI](https://github.com/SHAMBHAVI-SINGH05/KuberSense/actions/workflows/ci.yml/badge.svg)](https://github.com/SHAMBHAVI-SINGH05/KuberSense/actions/workflows/ci.yml)
+
 **Find reliability, security and cost problems in Kubernetes YAML before you deploy it.**
 
 KubeSense is a full-stack (MERN) web application. Paste or upload a Kubernetes configuration and it
@@ -202,21 +204,29 @@ npm --prefix client run dev    # terminal 2: app on http://localhost:5173
 
 Open <http://localhost:5173>, register, choose an example on the **New scan** page, then click **Scan YAML**.
 
-**Run the backend tests:**
+**Run the tests:** start a disposable local MongoDB service (or use Docker), then set the explicit
+test-only URI. The backend helper accepts loopback MongoDB hosts only and always uses a
+`kubesense_test_<worker>` database; it never falls back to `MONGODB_URI` or reads the app's `.env`.
 
-```bash
-npm --prefix server test
+```powershell
+$env:TEST_MONGODB_URI = 'mongodb://127.0.0.1:27017/kubesense_ci'
+npm --prefix server test -- --runInBand
+npm --prefix client test
 ```
 
-The suite has 178 tests, including a failing and a passing example for every rule. API tests use your
-Atlas cluster but a separate `kubesense_test_<worker>` database, which is emptied after each test.
-AI calls are mocked.
+The full backend suite has 186 tests; all passed locally against a temporary MongoDB 8.0 container.
+The frontend suite exercises login and registration, YAML editing/upload and scan submission,
+report scores and severity filters, history search, and API error/retry behavior. AI calls are mocked.
 
 **Build the frontend:**
 
 ```bash
 npm --prefix client run build
 ```
+
+**Latest verified checks:** backend 186/186 tests passed, frontend 9/9 tests passed, and the
+frontend production build passed. See the [testing report](docs/testing.md) for test scope and
+limitations. GitHub Actions is configured but has not yet run on GitHub.
 
 ## AI development experience: Code0
 

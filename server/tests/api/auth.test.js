@@ -3,7 +3,7 @@ const app = require('../../src/app');
 const User = require('../../src/models/User');
 const db = require('../helpers/db');
 
-// Each test makes a few round trips to Atlas over the internet.
+// API tests use the isolated local MongoDB test service configured explicitly.
 jest.setTimeout(30000);
 
 beforeAll(db.connect);
