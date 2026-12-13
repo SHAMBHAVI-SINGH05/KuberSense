@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://kubesense-api.onrender.com/api/:path*"
+      "destination": "https://kubersense.onrender.com/api/:path*"
     },
     {
       "source": "/(.*)",
