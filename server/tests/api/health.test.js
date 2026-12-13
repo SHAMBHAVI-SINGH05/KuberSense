@@ -2,11 +2,12 @@ const request = require('supertest');
 const app = require('../../src/app');
 
 describe('GET /api/health', () => {
-  it('returns 200 with status ok (no database needed)', async () => {
+  it('reports the service as not ready when MongoDB is disconnected', async () => {
     const res = await request(app).get('/api/health');
-    expect(res.status).toBe(200);
-    expect(res.body.status).toBe('ok');
-    expect(res.body.db).toBe('disconnected'); // tests never connect to Atlas
+    expect(res.status).toBe(503);
+    expect(res.body.status).toBe('not_ready');
+    expect(res.body.ready).toBe(false);
+    expect(res.body.db).toBe('disconnected');
   });
 });
 

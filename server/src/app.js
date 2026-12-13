@@ -11,9 +11,15 @@ const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
 
+// Render sends requests through one trusted ingress hop and appends the actual
+// client address to X-Forwarded-For. Trust only that hop so rate limiting can
+// use req.ip without trusting arbitrary client-supplied forwarded addresses.
+// Do not use `true` here: it would trust every hop in the header chain.
+if (env.NODE_ENV === 'production') app.set('trust proxy', 1);
+
 app.use(helmet());                                              // security headers
 app.use(cors({ origin: env.CLIENT_ORIGIN, credentials: true })); // only our React app; allow cookies
-app.use(express.json({ limit: '1mb' }));                        // parse JSON bodies, cap size
+app.use(express.json({ limit: '1100kb' }));                      // 1 MiB YAML plus JSON envelope
 app.use(cookieParser());                                        // fills req.cookies (auth token)
 
 app.use('/api/health', healthRoutes);

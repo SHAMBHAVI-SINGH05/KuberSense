@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: kubesense-api
+    runtime: node
+    rootDir: server
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: CLIENT_ORIGIN
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: JWT_EXPIRES_IN
+        value: 1d
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+      - key: AI_TIMEOUT_MS
+        value: "15000"

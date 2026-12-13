@@ -4,7 +4,7 @@ const createScanSchema = z.object({
   title: z.string().trim().max(120, 'Title must be at most 120 characters').optional(),
   yaml: z
     .string({ error: 'yaml is required' })
-    .max(1_000_000, 'YAML is too large (max 1 MB)'),
+    .max(1024 * 1024, 'YAML is too large (max 1 MiB)'),
   source: z.enum(['paste', 'upload', 'fix']).default('paste'),
   fileName: z
     .string()
