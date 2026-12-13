@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
+import { UiProvider } from './context/UiContext.jsx';
 import './index.css';
 
 // Find <div id="root"> in index.html and render the app into it.
@@ -10,9 +11,11 @@ import './index.css';
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
-      <AuthProvider>
-        <App />
-      </AuthProvider>
+      <UiProvider>
+        <AuthProvider>
+          <App />
+        </AuthProvider>
+      </UiProvider>
     </BrowserRouter>
   </StrictMode>,
 );

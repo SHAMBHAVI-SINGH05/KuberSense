@@ -1,5 +1,13 @@
 const { findPlainTextSecrets } = require('../../utils/secrets');
 
+// The value itself is never put into the finding — only the variable's name.
+const DESCRIBE = {
+  env: (s) => `Env var "${s.name}" in container "${s.container}" has a literal value that may be a credential. (Value masked.)`,
+  'env-inline': (s) => `Env var "${s.name}" in container "${s.container}" contains a password inside its value. (Password masked.)`,
+  args: (s) => `A ${s.name.startsWith('-') ? `"${s.name}" option` : `"${s.name}" entry`} of container "${s.container}" may contain a credential. (Value masked.)`,
+  configmap: (s) => `ConfigMap key "${s.name}" looks like it holds a secret. ConfigMaps are not meant for sensitive data. (Value masked.)`,
+};
+
 module.exports = {
   id: 'SEC-006',
   category: 'Security',
@@ -12,19 +20,11 @@ module.exports = {
     'Rotate the credential if this file was ever committed.',
 
   check(resource) {
-    // The value itself is never put into the finding — only the variable's name.
-    return findPlainTextSecrets(resource).map((s) =>
-      s.where === 'configmap'
-        ? {
-            path: s.path,
-            severity: 'Medium',
-            description: `ConfigMap key "${s.name}" looks like a secret. ConfigMaps are not meant for sensitive data. (Value masked.)`,
-          }
-        : {
-            path: s.path,
-            container: s.container,
-            description: `Env var "${s.name}" in container "${s.container}" has a literal value that may be a credential. (Value masked.)`,
-          }
-    );
+    return findPlainTextSecrets(resource).map((s) => ({
+      path: s.path,
+      container: s.container,
+      description: DESCRIBE[s.where](s),
+      ...(s.where === 'configmap' && { severity: 'Medium' }),
+    }));
   },
 };

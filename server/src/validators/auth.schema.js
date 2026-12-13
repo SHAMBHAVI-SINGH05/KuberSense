@@ -23,4 +23,11 @@ const loginSchema = z.object({
   password: z.string({ error: 'Password is required' }).min(1, 'Password is required'),
 });
 
-module.exports = { registerSchema, loginSchema };
+const updateProfileSchema = registerSchema.pick({ name: true });
+
+const changePasswordSchema = z.object({
+  currentPassword: z.string({ error: 'Current password is required' }).min(1, 'Current password is required'),
+  newPassword: registerSchema.shape.password,
+});
+
+module.exports = { registerSchema, loginSchema, updateProfileSchema, changePasswordSchema };

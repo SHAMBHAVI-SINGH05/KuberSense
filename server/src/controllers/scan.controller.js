@@ -1,5 +1,6 @@
 const Scan = require('../models/Scan');
 const { analyzeYaml } = require('../services/scanService');
+const { getSettings } = require('../services/settingsService');
 
 // Makes user text safe to use inside a regular expression ("a.b" must not match "axb").
 function escapeRegex(text) {
@@ -9,7 +10,7 @@ function escapeRegex(text) {
 // POST /api/scans  — analyze YAML and save the result
 async function createScan(req, res) {
   const { yaml, title, source, fileName } = req.body;
-  const result = analyzeYaml(yaml); // throws 422 for empty/malformed/unsupported input
+  const result = analyzeYaml(yaml, getSettings(req.user)); // throws 422 for empty/malformed/unsupported input
 
   const scan = await Scan.create({
     user: req.user._id,
@@ -36,7 +37,7 @@ async function listScans(req, res) {
 
   const [scans, total] = await Promise.all([
     Scan.find(filter)
-      .select('title source fileName scores severityCounts cost.monthlyCost cost.currency resources createdAt')
+      .select('title source fileName scores severityCounts cost.monthlyCost cost.currency gate.passed resources createdAt')
       .sort({ createdAt: -1 })
       .skip((page - 1) * limit)
       .limit(limit),

@@ -6,6 +6,7 @@ const env = require('./config/env');
 const healthRoutes = require('./routes/health.routes');
 const authRoutes = require('./routes/auth.routes');
 const scanRoutes = require('./routes/scan.routes');
+const insightsRoutes = require('./routes/insights.routes');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
@@ -18,6 +19,7 @@ app.use(cookieParser());                                        // fills req.coo
 app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/scans', scanRoutes);
+app.use('/api', insightsRoutes);                                // dashboard, workloads, rules, settings
 
 app.use(notFound);      // must come after all routes
 app.use(errorHandler);  // must be last

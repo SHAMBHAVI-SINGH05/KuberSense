@@ -13,7 +13,7 @@ const envSchema = z.object({
   JWT_EXPIRES_IN: z.string().default('1d'),   // how long a login lasts
   // AI (optional): without a key the app still scans; AI endpoints answer 503.
   GROQ_API_KEY: z.string().optional(),
-  GROQ_MODEL: z.string().min(1).default('llama-3.3-70b-versatile'),
+  GROQ_MODEL: z.string().min(1).default('openai/gpt-oss-120b'),
   AI_TIMEOUT_MS: z.coerce.number().int().positive().default(15000),
 });
 

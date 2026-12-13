@@ -44,7 +44,7 @@ const scanSchema = new mongoose.Schema(
     // Owner. Every query filters by this, so users only ever see their own scans.
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     title: { type: String, required: true, trim: true, maxlength: 120 },
-    source: { type: String, enum: ['paste', 'upload'], default: 'paste' },
+    source: { type: String, enum: ['paste', 'upload', 'fix'], default: 'paste' },
     fileName: { type: String, trim: true, maxlength: 255 },
 
     // The scanned YAML with possible secrets replaced by ******** (never the real values).
@@ -73,6 +73,13 @@ const scanSchema = new mongoose.Schema(
     },
     // Flexible shape (breakdown list, assumptions) — always an estimate.
     cost: { type: mongoose.Schema.Types.Mixed, required: true },
+
+    // Deploy gate result at the time of the scan (later policy changes don't rewrite history).
+    gate: {
+      passed: Boolean,
+      checks: [{ _id: false, name: String, passed: Boolean, detail: String }],
+    },
+    disabledRules: [String],
 
     ai: {
       summary: {

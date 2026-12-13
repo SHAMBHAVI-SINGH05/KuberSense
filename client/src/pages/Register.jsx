@@ -42,11 +42,11 @@ export default function Register() {
           value={form.email} onChange={onChange} error={fieldErrors.email} required />
         <TextField label="Password (min 8 characters)" name="password" type="password" autoComplete="new-password"
           value={form.password} onChange={onChange} error={fieldErrors.password} required />
-        {error && <p className="text-sm text-red-600 mb-4">{error}</p>}
+        {error && <p className="text-sm text-bad-ink mb-4">{error}</p>}
         <SubmitButton busy={busy}>Create account</SubmitButton>
       </form>
-      <p className="text-sm text-slate-500 mt-4">
-        Already have an account? <Link to="/login" className="text-blue-600 hover:underline">Log in</Link>
+      <p className="text-sm text-muted mt-4">
+        Already have an account? <Link to="/login" className="link">Log in</Link>
       </p>
     </AuthCard>
   );

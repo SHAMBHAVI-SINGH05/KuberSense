@@ -9,7 +9,7 @@ export default function ProtectedRoute() {
   const location = useLocation();
 
   if (loading) {
-    return <p className="p-8 text-slate-500">Loading…</p>;
+    return <p className="p-8 text-muted">Loading…</p>;
   }
 
   if (!user) {

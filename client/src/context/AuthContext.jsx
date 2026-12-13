@@ -42,7 +42,7 @@ export function AuthProvider({ children }) {
   // useMemo: only create a new object when something actually changed,
   // so components using the context don't re-render for no reason.
   const value = useMemo(
-    () => ({ user, loading, login, register, logout }),
+    () => ({ user, setUser, loading, login, register, logout }),
     [user, loading, login, register, logout],
   );
 

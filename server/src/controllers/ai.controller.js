@@ -1,6 +1,7 @@
 const AppError = require('../utils/AppError');
 const aiService = require('../services/aiService');
 const { parseYaml } = require('../services/yamlParser');
+const { maskText } = require('../utils/mask');
 
 // POST /api/scans/:id/ai/summary
 // Generates a summary from the saved findings and stores it on the scan.
@@ -33,4 +34,16 @@ async function explain(req, res) {
   res.json({ explanation });
 }
 
-module.exports = { summarize, explain };
+// POST /api/scans/:id/ai/ask
+// Answers a follow-up question using only this scan's results. Not stored.
+async function ask(req, res) {
+  const { question, history } = req.body;
+  const answer = await aiService.answerQuestion(
+    req.scan,
+    maskText(question),
+    history.map((m) => ({ ...m, text: maskText(m.text) })),
+  );
+  res.json(answer);
+}
+
+module.exports = { summarize, explain, ask };

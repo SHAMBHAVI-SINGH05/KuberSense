@@ -43,11 +43,11 @@ export default function Login() {
           value={form.email} onChange={onChange} error={fieldErrors.email} required />
         <TextField label="Password" name="password" type="password" autoComplete="current-password"
           value={form.password} onChange={onChange} error={fieldErrors.password} required />
-        {error && <p className="text-sm text-red-600 mb-4">{error}</p>}
+        {error && <p className="text-sm text-bad-ink mb-4">{error}</p>}
         <SubmitButton busy={busy}>Log in</SubmitButton>
       </form>
-      <p className="text-sm text-slate-500 mt-4">
-        No account? <Link to="/register" className="text-blue-600 hover:underline">Create one</Link>
+      <p className="text-sm text-muted mt-4">
+        No account? <Link to="/register" className="link">Create one</Link>
       </p>
     </AuthCard>
   );

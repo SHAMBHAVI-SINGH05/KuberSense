@@ -15,6 +15,20 @@ const userSchema = new mongoose.Schema(
     // Only the bcrypt hash is stored, never the password itself.
     // select: false → normal queries never load it; login asks for it explicitly.
     passwordHash: { type: String, required: true, select: false },
+
+    // The user's own choices. Anything not set here falls back to config/ (see settingsService).
+    settings: {
+      thresholds: {
+        minReplicas: Number,
+        maxCpuRequestCores: Number,
+        maxMemoryRequestGiB: Number,
+        maxTotalCpuCores: Number,
+        maxTotalMemoryGiB: Number,
+      },
+      disabledRules: { type: [String], default: undefined },
+      gate: { minScore: Number, blockCritical: Boolean, blockHigh: Boolean, maxMonthlyCost: Number },
+      pricing: { cpuPerCoreHour: Number, memoryPerGiBHour: Number },
+    },
   },
   { timestamps: true } // adds createdAt and updatedAt automatically
 );
@@ -25,6 +39,7 @@ userSchema.set('toJSON', {
     ret.id = ret._id.toString();
     delete ret._id;
     delete ret.__v;
+    delete ret.settings;     // has its own endpoint: /api/settings
     delete ret.passwordHash; // extra safety in case it was loaded
     return ret;
   },

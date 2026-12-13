@@ -5,7 +5,7 @@ const createScanSchema = z.object({
   yaml: z
     .string({ error: 'yaml is required' })
     .max(1_000_000, 'YAML is too large (max 1 MB)'),
-  source: z.enum(['paste', 'upload']).default('paste'),
+  source: z.enum(['paste', 'upload', 'fix']).default('paste'),
   fileName: z
     .string()
     .trim()
@@ -29,4 +29,23 @@ const listScansQuerySchema = z
     path: ['minScore'],
   });
 
-module.exports = { createScanSchema, listScansQuerySchema };
+const objectId = z.string().regex(/^[a-f\d]{24}$/i, 'Invalid id');
+
+const compareQuerySchema = z
+  .object({ base: objectId, target: objectId })
+  .refine((q) => q.base !== q.target, { message: 'Choose two different scans', path: ['target'] });
+
+const previewFixesSchema = z.object({
+  findingIds: z.array(objectId).min(1, 'Choose at least one fix').max(500),
+});
+
+// A follow-up question, with the last few messages so the AI understands "it" and "that".
+const askSchema = z.object({
+  question: z.string({ error: 'Question is required' }).trim().min(3, 'Question is too short').max(500),
+  history: z
+    .array(z.object({ role: z.enum(['user', 'assistant']), text: z.string().max(3000) }))
+    .max(6)
+    .default([]),
+});
+
+module.exports = { createScanSchema, listScansQuerySchema, compareQuerySchema, previewFixesSchema, askSchema };

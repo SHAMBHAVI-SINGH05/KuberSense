@@ -32,6 +32,7 @@ function estimateCost(resources, pricing = defaultPricing) {
     breakdown.push({
       kind: r.kind,
       name: r.name,
+      namespace: r.namespace,
       replicas,
       cpuCores: round(cpuCores, 3),
       memoryGiB: round(memoryGiB, 3),

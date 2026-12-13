@@ -1,7 +1,7 @@
 const { z } = require('zod');
 const env = require('../config/env');
 const AppError = require('../utils/AppError');
-const { SYSTEM_PROMPT, summaryPrompt, explainPrompt } = require('./prompts');
+const { SYSTEM_PROMPT, summaryPrompt, explainPrompt, askPrompt } = require('./prompts');
 
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
 
@@ -20,6 +20,11 @@ const explanationSchema = z.object({
   caveats: z.string().max(1500),
 });
 
+const answerSchema = z.object({
+  answer: z.string().min(1).max(3000),
+  relatedRuleIds: z.array(z.string().max(20)).max(20),
+});
+
 // One HTTP call to Groq. Converts every kind of failure into a clear AppError,
 // so the rest of the app keeps working when AI is down.
 async function callGroq(userPrompt) {
@@ -34,7 +39,9 @@ async function callGroq(userPrompt) {
       body: JSON.stringify({
         model: env.GROQ_MODEL,
         temperature: 0.2,                           // low = more consistent, less creative
-        max_tokens: 1200,
+        max_completion_tokens: 3000,                // includes the model's hidden reasoning
+        // gpt-oss models "think" first; low effort keeps answers quick. Other models reject this field.
+        ...(env.GROQ_MODEL.startsWith('openai/gpt-oss') && { reasoning_effort: 'low' }),
         response_format: { type: 'json_object' },   // ask Groq for valid JSON
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
@@ -89,4 +96,11 @@ async function explainFinding(finding, yamlSnippet) {
   return { ...data, model: env.GROQ_MODEL, generatedAt: new Date() };
 }
 
-module.exports = { summarizeScan, explainFinding, summarySchema, explanationSchema };
+async function answerQuestion(scan, question, history) {
+  const data = await generateJson(askPrompt(scan, question, history), answerSchema);
+  // Keep only rule IDs that really are in this scan, in case the AI made one up.
+  const known = new Set(scan.findings.map((f) => f.ruleId));
+  return { answer: data.answer, relatedRuleIds: [...new Set(data.relatedRuleIds)].filter((id) => known.has(id)) };
+}
+
+module.exports = { summarizeScan, explainFinding, answerQuestion, summarySchema, explanationSchema };

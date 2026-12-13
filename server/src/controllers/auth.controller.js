@@ -57,4 +57,23 @@ function me(req, res) {
   res.json({ user: req.user });
 }
 
-module.exports = { register, login, logout, me };
+// PATCH /api/auth/me — change the display name
+async function updateProfile(req, res) {
+  req.user.name = req.body.name;
+  await req.user.save();
+  res.json({ user: req.user });
+}
+
+// PUT /api/auth/password — needs the current password, so an unlocked laptop isn't enough
+async function changePassword(req, res) {
+  const { currentPassword, newPassword } = req.body;
+  const user = await User.findById(req.user._id).select('+passwordHash');
+  if (!(await bcrypt.compare(currentPassword, user.passwordHash))) {
+    throw new AppError(422, 'Validation failed', [{ field: 'currentPassword', message: 'Current password is wrong' }]);
+  }
+  user.passwordHash = await bcrypt.hash(newPassword, SALT_ROUNDS);
+  await user.save();
+  res.status(204).end();
+}
+
+module.exports = { register, login, logout, me, updateProfile, changePassword };
