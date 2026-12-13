@@ -11,9 +11,11 @@ cost. Optional AI explains the results in plain language.
 > KubeSense never runs uploaded YAML and never connects to a cluster. A deterministic rules engine
 > makes every decision; the AI only explains the results.
 
+**Live demo:** [KubeSense on Vercel](https://client-lake-alpha-83.vercel.app)
+
 **Contents:** [The problem](#the-problem) · [Features](#features) · [Example result](#example-result) ·
 [Screenshots](#screenshots) · [Technologies](#technologies-used) · [Architecture](#application-architecture) ·
-[Setup](#setup-and-installation) · [Running the app](#running-the-application) ·
+[Production deployment](#production-deployment) · [Setup](#setup-and-installation) · [Running the app](#running-the-application) ·
 [Code0 experience](#ai-development-experience-code0) · [API](#api) · [Rules](#rules) ·
 [Scoring](#scoring-formula) · [Cost estimate](#cost-estimate) · [Limitations](#known-limitations)
 
@@ -113,7 +115,7 @@ from 8 to 4. The estimate rises to $13.07, because the app now runs two replicas
 | Database | MongoDB Atlas, Mongoose |
 | Security | JWT in an httpOnly cookie, bcryptjs, Helmet, express-rate-limit |
 | AI | Groq API (optional, called only from the backend) |
-| Testing | Jest, Supertest |
+| Testing | Jest, Supertest, Vitest, React Testing Library |
 
 ## Application architecture
 
@@ -137,6 +139,23 @@ Key decisions:
   the "after" score is measured and not guessed.
 - **AI runs in a separate request,** so a slow or unavailable AI service cannot block a scan.
 - **Ownership is part of the database query.** Another user's scan returns 404, which does not reveal that it exists.
+
+## Production deployment
+
+The production frontend is available at [client-lake-alpha-83.vercel.app](https://client-lake-alpha-83.vercel.app).
+Vercel serves the React application and rewrites `/api/*` requests to the Render Express API. This keeps
+browser API requests on the frontend origin and preserves the existing HttpOnly, Secure,
+`SameSite=Strict` authentication cookie. MongoDB Atlas stores application data; Groq is called only by
+the backend for optional AI explanations.
+
+The live health check at [`/api/health`](https://client-lake-alpha-83.vercel.app/api/health) was
+verified to return HTTP 200 with the API ready and MongoDB connected. Its CORS response allows the
+production Vercel origin. The frontend SPA route fallback was also checked. These checks confirm
+availability and readiness; they do not replace signing in and exercising the app in a browser.
+
+For hosting setup, production environment variables, and redeployment instructions, see
+[DEPLOY.md](DEPLOY.md). Keep `MONGODB_URI`, `JWT_SECRET`, and `GROQ_API_KEY` private in Render's
+environment settings; do not put backend secrets in Vercel or commit them to the repository.
 
 ### Project structure
 
@@ -226,7 +245,8 @@ npm --prefix client run build
 
 **Latest verified checks:** backend 186/186 tests passed, frontend 9/9 tests passed, and the
 frontend production build passed. See the [testing report](docs/testing.md) for test scope and
-limitations. GitHub Actions is configured but has not yet run on GitHub.
+limitations. The [latest GitHub Actions run](https://github.com/SHAMBHAVI-SINGH05/KuberSense/actions/runs/49117416672)
+for the pushed production API URL change completed successfully.
 
 ## AI development experience: Code0
 
